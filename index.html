@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Royale</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <canvas id="confettiCanvas" class="confetti-canvas"></canvas>
+
+    <main class="app-shell">
+        <section class="hero-shell" id="setupPanel">
+            <div class="hero-copy">
+                <p class="eyebrow">Quiz Arena</p>
+                <h1>Your final destination for fun quiz.</h1>
+                <p class="intro-copy">
+                    Players join and copete for victory because"the best and fast mind wins"
+                </p>
+            </div>
+
+            <div class="setup-columns">
+                <section class="panel auth-panel">
+                    <div class="section-head compact-head">
+                        <div>
+                            <p class="meta-label">Access Host/Player</p>
+                            <h2>Sign-in as Host /Player</h2>
+                        </div>
+                    </div>
+                    <p class="muted-copy">
+                        Use Google Sign-In when Firebase config is added. Until then, local host mode still works so you can preview the full experience.
+                    </p>
+                    <div class="host-card" id="hostStatusCard">
+                        <strong id="hostNameText">No host signed in</strong>
+                        <span id="hostModeText">Mode: Local preview</span>
+                    </div>
+                    <div class="button-stack">
+                        <button class="primary-btn" id="googleSignInBtn">Sign In With Google</button>
+                        <button class="ghost-btn" id="localHostBtn">Continue As Local Host</button>
+                    </div>
+                </section>
+
+                <section class="panel auth-panel">
+                    <div class="section-head compact-head">
+                        <div>
+                            <p class="meta-label">Player Setup</p>
+                            <h2>Customize Your Avatar</h2>
+                        </div>
+                    </div>
+                    <p class="muted-copy">Choose your personality.</p>
+                    <div class="avatar-styles-grid" id="avatarStylesGrid"></div>
+                    <div class="field">
+                        <span>Avatar Color</span>
+                        <div class="color-picker-grid" id="colorPickerGrid"></div>
+                    </div>
+                    <div class="avatar-preview-card">
+                        <div id="avatarPreviewLarge" class="avatar-preview-large"></div>
+                        <button class="ghost-btn small-btn" id="randomizeAvatarBtn">Random</button>
+                    </div>
+                </section>
+
+                <section class="panel join-panel">
+                    <div class="section-head compact-head">
+                        <div>
+                            <p class="meta-label">Lobby Setup</p>
+                            <h2>Create the room</h2>
+                        </div>
+                    </div>
+
+                    <div class="setup-grid">
+                        <label class="field">
+                            <span>Topic</span>
+                            <select id="topicSelect"></select>
+                        </label>
+
+                        <label class="field">
+                            <span>Timer Per Player</span>
+                            <select id="timeSelect">
+                                <option value="45">45 seconds</option>
+                                <option value="60" selected>1 minute</option>
+                                <option value="120">2 minutes</option>
+                                <option value="180">3 minutes</option>
+                                <option value="240">4 minutes</option>
+                                <option value="300">5 minutes</option>
+                                <option value="360">6 minutes</option>
+                                <option value="420">7 minutes</option>
+                            </select>
+                        </label>
+
+                        <label class="field">
+                            <span>Base Question Count</span>
+                            <select id="questionCountSelect">
+                                <option>1 questions</option>
+                                <option>2 questions</option>
+                                <option>3 questions</option>
+                                <option>4 questions</option>
+                                <option>5 questions</option>
+                                <option>6 questions</option>
+                            </select>
+                        </label>
+                    </div>
+
+                    <div class="join-grid">
+                        <label class="field grow">
+                            <span>Player Nickname</span>
+                            <input id="nicknameInput" type="text" maxlength="18" placeholder="Enter nickname">
+                        </label>
+                        <div class="avatar-preview-card">
+                            <span class="avatar large-avatar" id="avatarPreview"></span>
+                            <button class="ghost-btn small-btn" id="shuffleAvatarBtn">Shuffle Avatar</button>
+                        </div>
+                    </div>
+
+                    <div class="button-stack horizontal-stack">
+                        <button class="primary-btn" id="joinLobbyBtn">Join Lobby</button>
+                        <button class="ghost-btn" id="createLobbyBtn">Open Lobby</button>
+                    </div>
+
+                    <div class="topic-preview" id="topicPreview"></div>
+                    
+                    <div class="button-stack" style="margin-top: 16px;">
+                        <button class="ghost-btn" id="createCustomTopicBtn">+ Create Custom Topic</button>
+                        <button class="ghost-btn" id="uploadPdfBtn">📄 Upload PDF & Generate Questions</button>
+                    </div>
+                    
+                    <hr style="border: none; border-top: 1px solid var(--line); margin: 20px 0;">
+                    
+                    <div class="section-head compact-head">
+                        <p class="meta-label">Join Existing Game</p>
+                        <h3>Enter join code or scan QR</h3>
+                    </div>
+                    <label class="field">
+                        <span>Join Code (6 characters)</span>
+                        <input id="joinCodeInput" type="text" maxlength="6" placeholder="e.g., ABC123" style="text-transform: uppercase;">
+                    </label>
+                    <button class="ghost-btn" id="joinByCodeBtn">Join Game By Code</button>
+                    <p style="text-align: center; font-size: 0.9rem; color: var(--muted);">or scan the host's QR code with your camera phone</p>
+                </section>
+            </div>
+        </section>
+
+        <section class="panel lobby-panel hidden" id="lobbyPanel">
+            <div class="section-head">
+                <div>
+                    <p class="eyebrow">Live Lobby</p>
+                    <h2>Players are joining</h2>
+                    <p class="muted-copy" id="lobbyMeta"></p>
+                </div>
+                <div class="lobby-actions">
+                    <button class="ghost-btn" id="backToSetupBtn">Back</button>
+                    <button class="primary-btn" id="startMatchBtn">Host Start Game</button>
+                </div>
+            </div>
+
+            <div class="lobby-info-section">
+                <div class="join-code-card">
+                    <p class="meta-label">Share This Code</p>
+                    <div class="join-code-display" id="joinCodeDisplay">ABC123</div>
+                    <button class="ghost-btn small-btn" id="copyCodeBtn">Copy Code</button>
+                </div>
+                <div class="qr-code-card hidden" id="qrCodeCard">
+                    <p class="meta-label">Or Scan QR Code</p>
+                    <div id="qrCodeContainer"></div>
+                </div>
+            </div>
+
+            <div class="nickname-ribbon" id="nicknameRibbon"></div>
+
+            <div class="lobby-grid-wrapper">
+                <div class="lobby-grid" id="lobbyGrid"></div>
+                <aside class="panel subpanel live-list-panel">
+                    <div class="section-head compact-head">
+                        <div>
+                            <p class="meta-label">Live Player List</p>
+                            <h3>Who joined</h3>
+                        </div>
+                    </div>
+                    <div class="live-player-list" id="livePlayerList"></div>
+                </aside>
+            </div>
+        </section>
+
+        <section class="panel quiz-panel hidden" id="quizPanel">
+            <div class="quiz-layout">
+                <div class="quiz-main">
+                    <div class="quiz-topbar">
+                        <div>
+                            <p class="meta-label">Now Playing</p>
+                            <h2 id="activePlayer"></h2>
+                            <p class="active-topic-line">Topic: <strong id="activeTopic"></strong></p>
+                        </div>
+                        <div class="status-pills">
+                            <div class="pill accent-pill">
+                                <span>Turn</span>
+                                <strong id="playerTurnText"></strong>
+                            </div>
+                            <div class="pill">
+                                <span>Question</span>
+                                <strong id="progressText"></strong>
+                            </div>
+                            <div class="pill warning">
+                                <span>Time Left</span>
+                                <strong id="timerText"></strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="stats-strip">
+                        <div class="stat-card">
+                            <span>Score</span>
+                            <strong id="currentScoreText">0</strong>
+                        </div>
+                        <div class="stat-card">
+                            <span>Streak</span>
+                            <strong id="currentStreakText">0</strong>
+                        </div>
+                        <div class="stat-card">
+                            <span>Best Streak</span>
+                            <strong id="bestStreakText">0</strong>
+                        </div>
+                        <div class="stat-card">
+                            <span>Adaptive Level</span>
+                            <strong id="difficultyText">Balanced</strong>
+                        </div>
+                    </div>
+
+                    <div class="progress-track">
+                        <div class="progress-bar" id="progressBar"></div>
+                    </div>
+
+                    <article class="question-card">
+                        <div class="question-header">
+                            <p class="question-tag" id="questionTag"></p>
+                            <div class="feedback-chip" id="feedbackChip">Choose an answer</div>
+                        </div>
+                        <h3 id="questionText"></h3>
+                        <div class="question-image-wrap hidden" id="questionImageWrap">
+                            <img id="questionImage" alt="Question illustration">
+                        </div>
+                        <div class="options-grid" id="optionsContainer"></div>
+                    </article>
+
+                    <div class="quiz-footer">
+                        <button class="ghost-btn" id="nextBtn">Next Question</button>
+                        <button class="primary-btn" id="finishTurnBtn">Finish Turn</button>
+                    </div>
+                </div>
+
+                <aside class="panel subpanel sidebar-card">
+                    <div class="section-head compact-head">
+                        <div>
+                            <p class="meta-label">Leaderboard</p>
+                            <h3>Live standings</h3>
+                        </div>
+                    </div>
+                    <div class="leaderboard-list" id="leaderboardList"></div>
+                </aside>
+            </div>
+        </section>
+
+        <section class="panel results-panel hidden" id="resultsPanel">
+            <div class="eyebrow">Final Results</div>
+            <h2>Top podium, celebration finish, and advanced analytics</h2>
+
+            <div class="results-summary">
+                <div class="result-box accent">
+                    <span>Winner</span>
+                    <strong id="winnerText"></strong>
+                </div>
+                <div class="result-box">
+                    <span>Top Score</span>
+                    <strong id="topScoreText"></strong>
+                </div>
+                <div class="result-box">
+                    <span>Best Streak</span>
+                    <strong id="topStreakText"></strong>
+                </div>
+                <div class="result-box">
+                    <span>Total Players</span>
+                    <strong id="totalPlayersText"></strong>
+                </div>
+            </div>
+
+            <section class="results-section celebration-panel">
+                <div class="section-head">
+                    <div>
+                        <p class="meta-label">Podium Winners</p>
+                        <h3>Top 3 finishers</h3>
+                    </div>
+                </div>
+                <div class="podium-grid" id="podiumGrid"></div>
+            </section>
+
+            <section class="results-section">
+                <div class="section-head">
+                    <div>
+                        <p class="meta-label">Advanced Analytics</p>
+                        <h3>Performance dashboard</h3>
+                    </div>
+                </div>
+                <div class="analytics-grid">
+                    <div class="analytics-card">
+                        <span>Average Accuracy</span>
+                        <strong id="averageAccuracyText"></strong>
+                    </div>
+                    <div class="analytics-card">
+                        <span>Average Score</span>
+                        <strong id="averageScoreText"></strong>
+                    </div>
+                    <div class="analytics-card">
+                        <span>Hard Questions Seen</span>
+                        <strong id="hardQuestionText"></strong>
+                    </div>
+                    <div class="analytics-card">
+                        <span>Adaptive Engine</span>
+                        <strong id="adaptiveModeText">Heuristic AI</strong>
+                    </div>
+                </div>
+            </section>
+
+            <section class="results-section">
+                <div class="section-head">
+                    <div>
+                        <p class="meta-label">Full Leaderboard</p>
+                        <h3>All player results</h3>
+                    </div>
+                </div>
+                <div class="chart-list" id="chartList"></div>
+            </section>
+
+            <button class="primary-btn" id="restartBtn">Create Another Match</button>
+        </section>
+
+        <!-- Custom Topic Builder Modal -->
+        <section class="modal hidden" id="customTopicModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Create Custom Topic</h2>
+                    <button class="close-btn" id="closeTopicModalBtn">✕</button>
+                </div>
+                <div class="modal-body">
+                    <label class="field">
+                        <span>Topic Name</span>
+                        <input id="customTopicName" type="text" placeholder="e.g., History 101">
+                    </label>
+                    <label class="field">
+                        <span>Topic Description</span>
+                        <textarea id="customTopicDesc" placeholder="Brief description of the topic" rows="3"></textarea>
+                    </label>
+                    <div class="field">
+                        <span>Questions</span>
+                        <div id="questionsBuilder" style="max-height: 300px; overflow-y: auto;"></div>
+                        <button class="ghost-btn" id="addQuestionBtn">+ Add Question</button>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="ghost-btn" id="cancelTopicBtn">Cancel</button>
+                    <button class="primary-btn" id="saveTopicBtn">Save Topic</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- PDF Upload Modal -->
+        <section class="modal hidden" id="pdfUploadModal">
+            <div class="modal-content large-modal">
+                <div class="modal-header">
+                    <h2>Upload PDF & Generate Questions</h2>
+                    <button class="close-btn" id="closePdfModalBtn">✕</button>
+                </div>
+                <div class="modal-body">
+                    <div id="pdfUploadStep" class="upload-step">
+                        <label class="field">
+                            <span>Topic Name</span>
+                            <input id="pdfTopicName" type="text" placeholder="e.g., Chapter 3 Biology">
+                        </label>
+                        <div class="file-upload-area" id="fileUploadArea">
+                            <input id="pdfFileInput" type="file" accept=".pdf" style="display: none;">
+                            <p>📄 Click to upload PDF or drag & drop</p>
+                            <span style="font-size: 0.9rem;">Max 10 MB</span>
+                        </div>
+                        <div id="uploadProgress" class="hidden" style="margin-top: 20px;">
+                            <p>Processing PDF...</p>
+                            <div class="progress-bar-container">
+                                <div class="progress-bar-fill" id="uploadProgressBar" style="width: 0%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="questionsReviewStep" class="hidden">
+                        <p class="muted-copy">Review and edit the generated questions below:</p>
+                        <div id="generatedQuestionsContainer" style="max-height: 400px; overflow-y: auto;"></div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="ghost-btn" id="cancelPdfBtn">Cancel</button>
+                    <button class="primary-btn" id="generateQuestionsBtn">Generate Questions</button>
+                    <button class="primary-btn hidden" id="savePdfTopicBtn">Save Topic</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script>
+        // Set up PDF.js worker
+        if (typeof pdfjsLib !== 'undefined') {
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        }
+    </script>
+    <script src="script.js"></script>
+</body>
+</html>
